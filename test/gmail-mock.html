@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"><title>Fonetik test: Gmail-like compose box</title>
+  <link rel="stylesheet" href="../src/content/polisher.css">
+  <style>
+    body { font: 14px Arial, sans-serif; margin: 40px; background: #f6f8fc; }
+    .compose { width: 560px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    .compose header { background: #f2f6fc; padding: 10px 14px; border-radius: 8px 8px 0 0; font-weight: 600; }
+    .Am { min-height: 200px; padding: 14px; outline: none; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <p>Local test page: it mimics Gmail's compose box and replaces the extension messaging with a direct call to
+     the engine (WebAssembly if built, otherwise the stand-in). Serve this folder over http and open <code>test/gmail-mock.html</code>.</p>
+  <div class="compose">
+    <header>New Message</header>
+    <div class="Am" contenteditable="true" role="textbox" aria-label="Message Body">Hi Dana,<br><br>I recieve your mesage and I will definately send the docoments tomorow.<br>Its an importent buisness matter and a plesent one.<br><br>Thanks</div>
+  </div>
+  <script type="module">
+    import { createFallbackEngine } from '../src/offscreen/fallback-engine.js';
+    import { createWasmEngine } from '../src/offscreen/wasm-engine.js';
+    import { analyzeFix } from '../src/offscreen/tuner.js';
+    window.chrome = { runtime: { getURL: (p) => new URL('../' + p, location.href).href, lastError: null } };
+    const t0 = performance.now();
+    let engine = await createWasmEngine().catch((e) => { console.warn(e); return createFallbackEngine(); });
+    window.polisherEngine = { kind: engine.kind, loadMs: Math.round(performance.now() - t0), engine };
+    window.polisherLog = [];
+    window.polisherReports = [];                 // typed fixes: the engine's analysis of each
+    window.polisherUserFiles = {};               // per-user files the analyses produce
+    const learned = [];
+    chrome.runtime.sendMessage = (m, reply) => {
+      window.polisherLog.push(m);
+      if (m.type === 'check') reply({ results: Object.fromEntries(m.words.map((w) => [w, engine.check(w)])) });
+      else {
+        if (m.type === 'learn' || (m.type === 'customFix' && /^[a-z]+$/.test(m.fixed))) {
+          engine.learn(m.misspelled, m.fixed); learned.push([m.misspelled, m.fixed]);
+        }
+        if (m.type === 'customFix' && engine.canAnalyze)
+          analyzeFix(m.misspelled, m.fixed, () => window.polisherUserFiles).then(async (r) => {
+            console.log('[Fonetik] fix analysis', r.report ?? r.error);
+            window.polisherReports.push(r.report ?? r);
+            if (!r.userFiles) return;
+            window.polisherUserFiles = r.userFiles;
+            window.polisherLiveUpdates = (window.polisherLiveUpdates ?? 0) + 1;
+            if (engine.updateUserFiles?.(r.userFiles)) return;    // applied live, as offscreen.js does
+            window.polisherLiveUpdates--;
+            engine = await createWasmEngine(r.userFiles);         // otherwise reload with the new tuning
+            for (const [a, b] of learned) engine.learn(a, b);
+          });
+        reply({ ok: true });
+      }
+    };
+    const s = document.createElement('script'); s.src = '../src/content/polisher.js'; document.body.appendChild(s);
+  </script>
+</body>
+</html>

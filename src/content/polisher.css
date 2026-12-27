@@ -1,0 +1,44 @@
+.polisher-overlay { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 2147483000; }
+.polisher-underline {
+  position: absolute; height: 3px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, #d93025 0 2px, transparent 2px 4px);
+}
+.polisher-underline.polisher-known {     /* a dictionary word: corrected before, or it does not fit its neighbours */
+  background: repeating-linear-gradient(135deg, #1a73e8 0 2px, transparent 2px 4px);
+}
+.polisher-underline.polisher-autofixed {  /* replaced automatically: click to change it back */
+  height: 2px; background: #1e8e3e; opacity: .6;
+}
+.polisher-menu {
+  position: absolute; z-index: 2147483001; min-width: 160px; padding: 4px 0;
+  background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  font: 14px "Google Sans", Roboto, Arial, sans-serif; display: flex; flex-direction: column;
+}
+.polisher-menu button {
+  all: unset; padding: 6px 14px; cursor: pointer; color: #202124;
+}
+.polisher-menu button:hover { background: #f1f3f4; }
+.polisher-menu .polisher-suggestion { font-weight: 600; }
+.polisher-menu .polisher-action { color: #5f6368; font-size: 13px; }
+.polisher-menu .polisher-separator { border-top: 1px solid #e8eaed; }
+.polisher-menu .polisher-none { color: #80868b; cursor: default; }
+.polisher-menu .polisher-edit {
+  display: flex; gap: 6px; align-items: center; margin: 0; padding: 6px 10px 4px 14px;
+  border-top: 1px solid #e8eaed;
+}
+.polisher-menu .polisher-edit input {
+  all: unset; box-sizing: border-box; flex: 1; min-width: 0; width: 130px; padding: 4px 8px;
+  border: 1px solid #dadce0; border-radius: 4px; color: #202124; font: inherit; background: #fff; cursor: text;
+}
+.polisher-menu .polisher-edit input:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+.polisher-menu .polisher-edit button {
+  padding: 4px 10px; border-radius: 4px; color: #1a73e8; font-weight: 600; font-size: 13px;
+}
+
+.polisher-notice {
+  position: fixed; left: 24px; bottom: 24px; z-index: 2147483647; max-width: 360px;
+  padding: 10px 14px; border-radius: 6px; background: #323232; color: #fff; font: 14px Arial, sans-serif;
+}
+.polisher-news { bottom: 84px; background: #1e6b34; }
+.polisher-news p { margin: 0 0 8px; }
+.polisher-news button { all: unset; cursor: pointer; font-weight: 600; padding: 2px 8px; border: 1px solid #fff; border-radius: 4px; }

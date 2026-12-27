@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Fonetik: local model test</title>
+<style>
+body{font:14px system-ui,sans-serif;margin:24px;max-width:1100px} table{border-collapse:collapse;margin:12px 0}
+td,th{padding:4px 12px;text-align:left;border-bottom:1px solid #ddd} td.n{text-align:right} small{color:#555} progress{width:300px}
+#answers td{font-size:13px;vertical-align:top} button{font:inherit;padding:4px 12px}
+</style></head>
+<body>
+  <h1>Can Chrome's local model help Fonetik?</h1>
+  <p>This page gives the same sentences to Fonetik and to two tools built into Chrome: its language model (Gemini Nano) and the Proofreader API. It is only a test:
+     nothing here changes how Fonetik works in Gmail. Both run on this computer.</p>
+  <p><b>1.</b> Language model: <button id="model-download" disabled>Download</button> <progress id="model-bar" max="1" hidden></progress> <span id="model-state">Checking…</span></p>
+  <p style="margin-left:18px">Proofreader API: <button id="proof-download" disabled>Download</button> <progress id="proof-bar" max="1" hidden></progress> <span id="proof-state">Checking…</span><br>
+     <small>The language model is a few GB, once, from Google. Chrome keeps it for all sites and extensions and removes it if the disk gets nearly full.
+     The test compares whatever is installed.</small></p>
+  <p><b>2.</b> <button id="run" disabled>Run the test</button>
+     with <select id="size"><option>10</option><option selected>30</option><option>100</option><option value="all">all</option></select> sentences from each group
+     <button id="stop" hidden>Stop</button> <span id="progress"></span></p>
+  <div id="results" hidden>
+    <h2>Results</h2>
+    <table id="table"></table>
+    <p><small><b>Fixed</b>: the wrong word became the right one. <b>Harmed</b>: a sentence in which a correct word was changed.
+       In project text some of these changes may be fair, because the text can have other mistakes.</small></p>
+    <p id="speed"></p>
+    <p><button id="copy">Copy the results</button> <span id="copied"></span></p>
+    <h2>Every answer</h2>
+    <p><small>Except the Wikipedia sentences: they are a locked test, so only their totals are shown.</small></p>
+    <table id="answers"></table>
+  </div>
+  <script src="local-model.js" type="module"></script>
+</body>
+</html>

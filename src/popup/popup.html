@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>Fonetik</title></head>
+<body>
+  <h1>Fonetik for Chrome</h1>
+  <label><input type="checkbox" id="enabled"> Check spelling in Gmail</label>
+  <dl>
+    <dt>Engine</dt><dd id="engine">loading…</dd>
+    <dt>Learned corrections</dt><dd id="learned">–</dd>
+    <dt>Personal words</dt><dd id="personal">–</dd>
+  </dl>
+  <p id="update" hidden>Fonetik <span id="newVersion"></span> is ready. <button id="updateNow">Update now</button><br>
+     <small>Then reload your Gmail tabs.</small></p>
+  <p><a href="#" id="options">Options</a></p>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

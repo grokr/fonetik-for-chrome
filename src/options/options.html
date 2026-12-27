@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Fonetik options</title>
+<style>body{font:14px system-ui,sans-serif;margin:24px;max-width:640px} table{border-collapse:collapse} td,th{padding:2px 10px;text-align:left;vertical-align:top} #fixes td:last-child{color:#555;font-size:13px}</style></head>
+<body>
+  <h1>Fonetik for Chrome: options</h1>
+  <p id="update" hidden>Fonetik <span id="newVersion"></span> is ready. <button id="updateNow">Update now</button>
+     <small>Then reload your Gmail tabs.</small></p>
+  <p><label><input type="checkbox" id="enabled"> Check spelling in Gmail</label></p>
+  <p><label><input type="checkbox" id="context"> Also mark real words that don't fit the words around them, such as "form" for "from" (blue)</label></p>
+  <p style="margin-left:24px"><label><input type="checkbox" id="proofread"> When Fonetik only doubts a word, ask Chrome's Proofreader (experimental)</label><br>
+     <small>It finds more of these mistakes, and marks a few more correct words. It never changes a word by itself.
+     Chrome's Proofreader runs on this computer: your text is not sent anywhere.</small><br>
+     <small id="proofreadState" role="status"></small> <progress id="proofreadBar" max="1" hidden></progress></p>
+  <p><label><input type="checkbox" id="autofix"> Autofix: replace a word as soon as you finish typing it, when Fonetik is nearly certain</label><br>
+     <small>Replaced words get a green line. Click one to change it back, or press Cmd+Z; Fonetik then leaves that word alone.
+     Repeated words such as "the the" are fixed too; the rest, such as "had had", are only marked blue.</small></p>
+  <p><label><input type="checkbox" id="hideNative"> Turn off Chrome's spell checker in Gmail's compose box while Fonetik is working</label><br>
+     <small>Gmail has its own suggestions too. To turn those off: Gmail settings → See all settings → General → Spelling.</small></p>
+  <h2>Your requests</h2>
+  <p>To ask for a change in Fonetik, type this anywhere in a message: <code>#fonetik: what you would like #end</code>.
+     The request is saved here, with your last few fixes, and taken out of the message. It stays on this computer unless
+     you send it: <b>Send to developer</b> opens a Google form with the request, its ID, the version and your last few fixes
+     filled in. You can change them there, and the developer gets it only when you press Submit (Google gets it when the form opens). When a new version does what you asked, Fonetik tells you.</p>
+  <table id="requests"><thead><tr><th>Date</th><th>Request</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+  <p><button id="requestFile">Download User_requests.txt</button></p>
+  <h2>What Fonetik has learned</h2>
+  <p>Each suggestion you pick is remembered and taught to the engine, so it improves for you.</p>
+  <p>Picked suggestion position (1 = first): <span id="picks">–</span></p>
+  <table id="learned"><thead><tr><th>Misspelled</th><th>You chose</th></tr></thead><tbody></tbody></table>
+  <p>Personal dictionary: <span id="personal">–</span></p>
+  <h2>Fixes you typed in</h2>
+  <p>When you type a fix in the menu's box, the engine checks which of its algorithms could have suggested it
+     and tunes that algorithm's settings for you. Fixes that no algorithm handles well are collected in
+     <code>NewAlgoDataFeed.txt</code>, the material for designing new algorithms.</p>
+  <table id="fixes"><thead><tr><th>Misspelled</th><th>You typed</th><th>Engine had it at</th><th>Result</th></tr></thead><tbody></tbody></table>
+  <p><button id="feed">Download NewAlgoDataFeed.txt</button>
+     <button id="params">Download your tuned parameters.ini</button> <span id="files"></span></p>
+  <p><button id="forget">Forget everything learned and tuned</button> <span id="status"></span></p>
+  <script src="options.js" type="module"></script>
+</body>
+</html>

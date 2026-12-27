@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Fonetik test: whole extension</title>
+<link rel="stylesheet" href="../src/content/polisher.css">
+<style>body{font:14px Arial;margin:40px} .Am{width:560px;min-height:160px;padding:14px;border:1px solid #ccc;line-height:1.6}</style></head>
+<body>
+<p>Runs the real service worker, offscreen engine and content script, with a stand-in for chrome.* that passes
+   messages between them. Serve this folder over http. <code>window.mock</code> has the storage and a message log.</p>
+<div class="Am" contenteditable="true" role="textbox"></div>
+<script>
+// Each context (service worker, offscreen document, page) gets its own chrome.*; messages reach the other contexts.
+const mock = window.mock = { store: JSON.parse(new URLSearchParams(location.search).get('store') ?? '{}'), log: [], contexts: [], changed: [], offscreen: null, created: 0 };
+const copy = (x) => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+mock.chromeFor = (name) => {
+  const ctx = { name, listeners: [] };
+  mock.contexts = mock.contexts.filter((c) => c.name !== name).concat(ctx);
+  const sendMessage = (message, cb) => {
+    const p = new Promise((resolve, reject) => {
+      const others = mock.contexts.filter((c) => c !== ctx && c.listeners.length);
+      let pending = false, done = false;
+      const reply = (r) => { if (!done) { done = true; resolve(copy(r)); } };
+      if (!others.length) return reject(new Error('Could not establish connection. Receiving end does not exist.'));
+      setTimeout(() => {
+        for (const c of others) for (const l of c.listeners) if (l(copy(message), {}, reply) === true) pending = true;
+        if (!pending) reply(undefined);
+      });
+    });
+    p.then((r) => mock.log.push({ from: name, type: message.type, error: r?.error }), (e) => mock.log.push({ from: name, type: message.type, error: e.message }));
+    if (cb) p.then(cb, () => cb(undefined)); else return p;
+  };
+  return {
+    runtime: { id: 'mock', getManifest: () => ({ version: '0.12.1' }), reload: () => { mock.reloaded = true; }, onUpdateAvailable: { addListener: (f) => { mock.updateAvailable = f; } }, getURL: (p) => new URL(`../${p}`, location.href).href, lastError: null, sendMessage, onMessage: { addListener: (l) => ctx.listeners.push(l) }, onInstalled: { addListener: (f) => setTimeout(f) } },
+    action: { setBadgeText: async ({ text }) => { mock.badge = text; } },
+    storage: { onChanged: { addListener: (f) => mock.changed.push(f) }, local: {
+      get: async (k) => typeof k === 'string' || Array.isArray(k)
+        ? copy(Object.fromEntries([].concat(k).filter((n) => n in mock.store).map((n) => [n, mock.store[n]])))
+        : copy({ ...k, ...mock.store }),
+      set: async (o) => { const ch = {}; for (const n in o) { ch[n] = { oldValue: mock.store[n], newValue: copy(o[n]) }; mock.store[n] = copy(o[n]); } mock.changed.forEach((f) => f(ch)); } } },
+    offscreen: {
+      hasDocument: async () => !!mock.offscreen,
+      createDocument: async ({ url }) => {
+        if (mock.offscreen) throw new Error('Only a single offscreen document may be created.');
+        mock.created++;
+        mock.offscreen = frame('offscreen', url.replace('.html', '.js'));
+        await mock.offscreen.ready;
+      },
+      closeDocument: async () => { mock.offscreen?.el.remove(); mock.offscreen = null; mock.contexts = mock.contexts.filter((c) => c.name !== 'offscreen'); },
+    },
+  };
+};
+function frame(name, script) {
+  const el = document.createElement('iframe');
+  el.hidden = true;
+  el.srcdoc = `<base href="${new URL('..', location.href)}"><script>window.chrome = parent.mock.chromeFor('${name}')<\/script><script type="module" src="${script}"><\/script>`;
+  const ready = new Promise((r) => { el.onload = r; });
+  document.body.appendChild(el);
+  return { el, ready };
+}
+(async () => {
+  document.querySelector('.Am').textContent = new URLSearchParams(location.search).get('text')
+    ?? 'I recieve your mesage and I will definately send the docoments tomorow, its an importent buisness matter and a plesent one.';
+  await frame('service-worker', 'src/background/service-worker.js').ready;
+  window.chrome = mock.chromeFor('page');
+  mock.t0 = performance.now();
+  const s = document.createElement('script'); s.src = '../src/content/polisher.js'; document.body.appendChild(s);
+})();
+</script>
+</body></html>
